@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run basic checks
+        run: |
+          node -v
+          npm -v
+          npm run start --if-present
+        env:
+          PORT: 3000
+          JWT_SECRET: dummy_secret_for_ci
+          NODE_ENV: test
+
+      - name: Docker build
+        run: docker build -t crownstack-secure-saas-demo .
